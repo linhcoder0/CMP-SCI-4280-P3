@@ -1,0 +1,13 @@
+go
+    x1 % 1
+    x4 % 4
+    var x1 = 1 ;
+    if ( x1 .le 2 )
+        loop
+            out x2
+        ( x1 != x2 ) pool
+    fi ;
+    loop
+        var x2 = x1 + 2 * 3
+    ( x1 + 2 .gt 2 - 3 ) pool
+og
