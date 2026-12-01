@@ -1,0 +1,7 @@
+go
+    go
+        x1 % 1
+        out 5
+    og ;
+    out x1
+og

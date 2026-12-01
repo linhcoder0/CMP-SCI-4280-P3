@@ -1,0 +1,1038 @@
+all:
+	g++ -g -std=c++11 -o P3 main.cpp scanner.cpp parser.cpp staticSemantics.cpp
+
+clean:
+	rm -f P3 *.o *.preorder *.postorder
+Objective
+
+Using proper architectural standards and modularization, and assuming P1 provides the function scanner() returning one token at a time from the input source being processed, build a parser to the specified BNF and build the parse tree.
+
+If using generative AI, you must "own" the code, and anyone can be asked for a demonstration with explanations to get any credit. You may generate code for some aspects, but unlikely all at once, so you would have to put the solutions together to create a final solution.
+
+Future projects will use the same or similar requirements invocation. If you code this properly and with good modularity, you will be able to reuse it easily. 
+Extension
+
+We use the same input file extension as in P0 and P1.
+Submission 
+
+/accounts/classes/janikowc/submitProject/submit_cs4280s2_P2 SubmitFileOrDirectory
+
+If you received an email before the due date asking you to demo your project in person, you must do so within 10 days of the due date by visiting stated office hours or arranging a separate meeting during the 10-day window. Failure will result in 0.
+Invocation
+
+> P2 [file]
+
+with the invocation as before with projects P0 and P1. Wrong invocations will not be graded.
+Functional specifications
+
+The project BNF grammar should be LL(1) with possible modifications. The grammar should only use tokens from P1. Let me know if you suspect problems.
+
+You need to compute First() sets as needed (for any nonterminal that has multiple productions). If a token doesn't match any of the sets in the function for the nonterminal, issue a detailed error; however, if there is the empty production, then instead of the error, you use the empty production - return from the function.
+
+Use your P1 scanner module but keep it separate. You no longer need to call testScanner() - remove the call.
+
+Implement the parser in a separate file (parser.c and parser.h) including the initial auxiliary parser() function and all nonterminal functions. Call the parser function from the main function after all the checks on the main arguments and anything needed to initiate your scanner. This call basically replaces your testScanner() call in P1.  The auxiliary parser() function  returns the parse tree to the main function upon success, or generates an error.  
+
+Implement testTree(), called from main after the call to parser() to generate the tree. testTree() should be implemented in a separate file or with the parser functions. testParser() will just display the tree in preorder traversal, as we did in P0. Each node prints on a separate line, with indentations as in P0, the node's label followed by all stored tokens, followed by calling its children left to right.
+
+By observing the printout we will determine if the tree was produced correctly. Remember that your tree may be complete or can be abstract with some tokens not stored into the tree. In general, all identifier tokens, all number tokens, and all operator/delimiter tokens must be in the tree.
+
+The project P2 and subsequent projects will be tested assuming white spaces separate all tokens and testing with file input.
+Grading
+
+Points 100
+10% structure/standards
+90% performance 
+  properly displaying syntax errors 40%
+  proper tree as demonstrated by the testing display 50%#include <iostream>
+#include <fstream>
+#include <string>
+#include "parser.h"
+#include "staticSemantics.h"
+using namespace std;
+
+#include "scanner.h" // void testScanner(istream& input);
+
+int main(int argc, char* argv[]) {
+        if(argc == 1) { //stdin
+            Node* root = parser(cin);
+            staticSemantics(root);
+        }
+
+        else if (argc == 2) { // ./P3 (filename)
+            string filename = string(argv[1]) + ".fs26s2"; // ./P3 (filename)
+            ifstream file(filename);
+
+            if(!file.is_open()) {
+                cout << "ERROR in P3: File cannot be opened." << endl;
+                return 1;
+            }
+
+            Node* root = parser(file);
+            staticSemantics(root);
+
+            file.close();
+        }
+
+        else {
+            cout << "ERROR in P3: Invalid number of arguments." << endl;
+            return 1;
+        }
+
+        return 0;
+}
+#ifndef NODE_H
+#define NODE_H
+
+#include <string>
+#include <vector>
+using namespace std;
+
+struct Node {
+    string label;           // name of grammar symbol
+    string value;           // tk
+    vector<Node*> children; // child nodes
+};
+
+#endifgo
+    x1 % 1
+    x4 % 4
+    var x1 = 1 ;
+    if ( x1 .le 2 )
+        loop
+            out x2
+        ( x1 != x2 ) pool
+    fi ;
+    loop
+        var x2 = x1 + 2 * 3
+    ( x1 + 2 .gt 2 - 3 ) pool
+og
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    out 1 ;
+    go
+        x5 % 5
+        in x1
+    og
+og
+go out 5 og
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    x2 % 4
+    out x1 + x2 + x3
+og
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    out x1 + x2 + x3 + x4
+og
+x2 % 2
+go
+    x1 % 1
+    x4 % 4
+    var x1 = 1 ;
+    if ( x4 .le 2 )
+        loop
+            out x2
+        ( x1 != x2 ) pool
+    fi ;
+    loop
+        var x2 = x1 + x4
+    ( x5 + 2 .gt 2 - 3 ) pool
+og
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    x4 % 4
+    out x1 + x2 + x3 + x4
+og
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    x4 % 4
+    out 1 ;
+    go
+        x5 % 5
+        in x1 ;
+        out x2 + x3 + x4 + x5
+    og
+og
+x2 % 2
+go
+    x1 % 1
+    x4 % 4
+    var x1 = 1 ;
+    if ( x4 .le 2 )
+        loop
+            out x2
+        ( x1 != x2 ) pool
+    fi ;
+    loop
+        var x2 = x1 + x4
+    ( x1 + 2 .gt 2 - 3 ) pool
+og
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    x4 % 4
+    out x1 + x2 + x3
+og
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    x4 % 4
+    out 1 ;
+    go
+        x5 % 5
+        in x1 ;
+        out x2 + x4 + x5
+    og
+og
+#include <iostream>
+#include <cstdlib>
+#include "parser.h"
+#include "scanner.h"
+#include "token.h"
+
+using namespace std;
+
+Token tk;
+
+istream* inputStream;
+
+Node* parser(istream& input) {
+    inputStream = &input;
+    tk = scanner(*inputStream); //get first tk
+
+    Node* root = program(); // build parse tree starting with program()
+
+    //check for extra tk
+    if (tk.type != TokenType::EOFtk) {
+        cerr << "PARSER ERROR: Unexpected token '" << tk.instance << "' on line " << tk.lineNumber << endl;
+        exit(1);
+    }
+
+    return root;
+}
+
+void testTree(Node* node, int depth) {
+    if (node == nullptr) {
+        return; //if node empty, stop
+    }
+
+    // indent according to the node's depth
+    for (int i = 0; i < depth; i++) {
+        cout << "  ";
+    }
+
+    cout << node->label; //print node label
+
+    if (!node->value.empty()) {
+        cout << ": " << node->value; //prints stored values
+    }
+
+    cout << endl;
+
+    // print each child recursively
+    for (int i = 0; i < node->children.size(); i++) {
+        testTree(node->children[i], depth + 1);
+    }
+
+    return;
+}
+
+
+
+void match(TokenType expected, string instance = "") {//check if current tk matches what parser expects
+    //check if token type is wrong or instance doesn't match
+    if (tk.type != expected || (!instance.empty() && tk.instance != instance)) {
+        if (tk.type == TokenType::EOFtk) {
+            cerr << "PARSER ERROR: Unexpected token 'EOF' on line " << tk.lineNumber << endl;
+        }
+        else {
+            cerr << "PARSER ERROR: Unexpected token '" << tk.instance << "' on line " << tk.lineNumber << endl;
+        }        
+        exit(1);
+    }
+
+    tk = scanner(*inputStream); //if tk matches, get next tk from scanner
+}
+// <program>  ->     <vars> <block> 
+// <vars>         ->     empty | identifier % integer <vars>
+// <block>       ->     go <vars> <stats> og
+// <stats>        ->     <stat> | <stat> ;  <stats> 
+// <stat>          ->     <in>   | <out>   | <block> | <cond>  | <iter>  | <assign>
+// <in>             ->     in identifier 
+// <out>           ->     out <exp> 
+// <cond>        ->     if ( <exp> <rel> <exp>) <stat> fi
+// <iter>           ->     loop <stat> ( <exp> <rel> <exp> ) pool
+// <assign>      ->     var identifier = <exp>
+// <rel>            ->      .le | .lt | .ge | .gt | == | !=                              
+// <exp>          ->      <M> * <exp> | <M> 
+// <M>             ->      <N> + <M> | <N> - <M> | <N>      
+// <N>             ->      - <N> |  <R>
+// <R>              ->      ( <exp> )  | identifier | integer   
+
+//For each <nonterminal>, use a void function named after the <nonterminal>  
+
+Node* program() { // <program> -> <vars> <block>
+    Node* node = new Node{"program", "", {}}; // create root node
+
+    node->children.push_back(vars()); //call vars, then attach its subtree
+    node->children.push_back(block()); //call block, then attach its subtree
+    return node;
+}
+
+Node* vars() { // <vars>         ->     empty | identifier % integer <vars>
+    Node* node = new Node{"vars", "", {}}; // create vars node
+
+    if (tk.type == TokenType::IdentifierTk) {
+        node->value = tk.instance; //save identifier
+        match(TokenType::IdentifierTk); //make sure it is an identifier
+
+        node->value += " " + tk.instance; //save %
+        match(TokenType::ModuloTk);
+
+        node->value += " " + tk.instance; //save integer
+        match(TokenType::NumberTk);
+
+        node->children.push_back(vars()); //check for more variables w/ recursion
+    }
+
+    return node; // return vars subtree
+    }
+
+Node* block() { // <block> -> go <vars> <stats> og
+    Node* node = new Node{"block", "", {}}; // create block node
+
+    match(TokenType::KeywordTk, "go"); 
+
+    node->children.push_back(vars()); //call vars, then attach its subtree
+
+    node->children.push_back(stats()); //call stats, then attach its subtree
+
+    match(TokenType::KeywordTk, "og");
+
+    return node; //return block node
+}
+
+Node* stats() { // <stats> -> <stat> | <stat> ; <stats>
+    Node* node = new Node{"stats", "", {}}; // create stats node
+
+    node->children.push_back(stat()); //call stat, then attach its subtree
+
+    if (tk.type == TokenType::SemicolonTk) {
+        node->value = tk.instance; //save ;
+        match(TokenType::SemicolonTk);
+
+        node->children.push_back(stats()); // attach recursive stats subtree
+    }
+
+    return node;
+}
+
+Node* stat() {// <stat>          ->     <in>   | <out>   | <block> | <cond>  | <iter>  | <assign>
+    Node* node = new Node{"stat", "", {}}; // create stat node
+
+    if (tk.type == TokenType::KeywordTk && tk.instance == "in") {
+            node->children.push_back(in());
+        }
+        else if (tk.type == TokenType::KeywordTk && tk.instance == "out") {
+            node->children.push_back(out());
+        }
+        else if (tk.type == TokenType::KeywordTk && tk.instance == "go") {
+            node->children.push_back(block());
+        }
+        else if (tk.type == TokenType::KeywordTk && tk.instance == "if") {
+            node->children.push_back(cond());
+        }
+        else if (tk.type == TokenType::KeywordTk && tk.instance == "loop") {
+            node->children.push_back(iter());
+        }
+        else if (tk.type == TokenType::KeywordTk && tk.instance == "var") {
+            node->children.push_back(assign());
+        }
+        else {
+            if (tk.type == TokenType::EOFtk) {
+                cerr << "PARSER ERROR: Unexpected token 'EOF' on line " << tk.lineNumber << endl;
+            }
+            else {
+                cerr << "PARSER ERROR: Unexpected token '" << tk.instance << "' on line " << tk.lineNumber << endl;
+            }        
+            exit(1);
+        }
+        return node;
+}
+
+Node* in() { // <in> -> in identifier
+    Node* node = new Node{"in", "", {}}; //create in node
+
+    match(TokenType::KeywordTk, "in");
+
+    node->value = tk.instance;
+    match(TokenType::IdentifierTk);
+
+    return node;
+}
+
+Node* out() { // <out> -> out <exp>
+    Node* node = new Node{"out", "", {}}; // create out node
+
+    match(TokenType::KeywordTk, "out");
+
+    node->children.push_back(exp());
+
+    return node;
+}
+
+Node* cond() { // <cond> -> if ( <exp> <rel> <exp> ) <stat> fi
+    Node* node = new Node{"cond", "", {}}; // create cond node
+
+
+    match(TokenType::KeywordTk, "if");
+
+    node->value = tk.instance;
+    match(TokenType::LeftParenTk);
+
+    node->children.push_back(exp());
+    node->children.push_back(rel());
+    node->children.push_back(exp());
+
+    node->value += " " + tk.instance;
+    match(TokenType::RightParenTk);
+
+    node->children.push_back(stat());
+
+    match(TokenType::KeywordTk, "fi");
+
+    return node;
+}
+
+Node* iter() { // <iter> -> loop <stat> ( <exp> <rel> <exp> ) pool
+    Node* node = new Node{"iter", "", {}}; // create iter node
+
+    match(TokenType::KeywordTk, "loop");
+
+    node->children.push_back(stat());
+
+    node->value = tk.instance;
+    match(TokenType::LeftParenTk);
+
+    node->children.push_back(exp());
+    node->children.push_back(rel());
+    node->children.push_back(exp());
+
+    node->value += " " + tk.instance;
+    match(TokenType::RightParenTk);
+
+    match(TokenType::KeywordTk, "pool");
+
+    return node;
+}
+
+Node* assign() { // <assign> -> var identifier = <exp>
+    Node* node = new Node{"assign", "", {}}; // create assign node
+
+    match(TokenType::KeywordTk, "var");
+
+    node->value = tk.instance;
+    match(TokenType::IdentifierTk);
+
+    node->value += " " + tk.instance;
+    match(TokenType::EqualTk);
+
+    node->children.push_back(exp());
+
+    return node;
+}
+
+Node* rel() { // <rel> -> .le | .lt | .ge | .gt | == | !=
+    Node* node = new Node{"rel", "", {}}; // create rel node
+
+    if (tk.type == TokenType::DotTk) {
+        node->value = tk.instance;
+        match(TokenType::DotTk);
+    }
+    else if (tk.type == TokenType::DoubleEqualTk) {
+        node->value = tk.instance;
+        match(TokenType::DoubleEqualTk);
+    }
+    else if (tk.type == TokenType::DNETk) {
+        node->value = tk.instance;
+        match(TokenType::DNETk);
+    }
+    else {
+        if (tk.type == TokenType::EOFtk) {
+            cerr << "PARSER ERROR: Unexpected token 'EOF' on line " << tk.lineNumber << endl;
+        }
+        else {
+            cerr << "PARSER ERROR: Unexpected token '" << tk.instance << "' on line " << tk.lineNumber << endl;
+        }        
+        exit(1);
+    }
+
+    return node;
+}
+
+Node* exp() { // <exp> -> <M> * <exp> | <M>
+    Node* node = new Node{"exp", "", {}}; // create exp node
+
+    node->children.push_back(M());
+
+    if (tk.type == TokenType::MultiplyTk) {
+        node->value = tk.instance;
+        match(TokenType::MultiplyTk);
+
+        node->children.push_back(exp()); // attach recursive exp subtree
+    }
+
+    return node;
+}
+
+Node* M() { // <M> -> <N> + <M> | <N> - <M> | <N>
+    Node* node = new Node{"M", "", {}}; // create M node
+
+    node->children.push_back(N());
+
+    if (tk.type == TokenType::PlusTk) {
+        node->value = tk.instance;
+        match(TokenType::PlusTk);
+
+        node->children.push_back(M());
+    }
+    else if (tk.type == TokenType::MinusTk) {
+        node->value = tk.instance;
+        match(TokenType::MinusTk);
+
+        node->children.push_back(M());
+    }
+
+    return node;
+}
+
+Node* N() { // <N> -> - <N> | <R>
+    Node* node = new Node{"N", "", {}}; // create N node
+
+    if (tk.type == TokenType::MinusTk) {
+        node->value = tk.instance;
+        match(TokenType::MinusTk);
+
+        node->children.push_back(N());
+    }
+    else {
+        node->children.push_back(R());    
+    }
+
+    return node;
+}
+
+Node* R() { // <R> -> ( <exp> ) | identifier | integer
+    Node* node = new Node{"R", "", {}}; // create R node
+
+    if (tk.type == TokenType::LeftParenTk) {
+        node->value = tk.instance;
+        match(TokenType::LeftParenTk);
+
+        node->children.push_back(exp());
+
+        node->value += " " + tk.instance;
+        match(TokenType::RightParenTk);
+    }
+    else if (tk.type == TokenType::IdentifierTk) {
+        node->value = tk.instance;
+        match(TokenType::IdentifierTk);
+    }
+    else if (tk.type == TokenType::NumberTk) {
+        node->value = tk.instance;
+        match(TokenType::NumberTk);
+    }
+    else {
+        if (tk.type == TokenType::EOFtk) {
+            cerr << "PARSER ERROR: Unexpected token 'EOF' on line " << tk.lineNumber << endl;
+        }
+        else {
+            cerr << "PARSER ERROR: Unexpected token '" << tk.instance << "' on line " << tk.lineNumber << endl;
+        }        
+        exit(1);
+    }
+
+    return node;
+}#ifndef PARSER_H
+#define PARSER_H
+#include "node.h"
+#include <iostream>
+using namespace std;
+
+// <program>  ->     <vars> <block> 
+// <vars>         ->     empty | identifier % integer <vars>
+// <block>       ->     go <vars> <stats> og
+// <stats>        ->     <stat> | <stat> ;  <stats> 
+// <stat>          ->     <in>   | <out>   | <block> | <cond>  | <iter>  | <assign>
+// <in>             ->     in identifier 
+// <out>           ->     out <exp> 
+// <cond>        ->     if ( <exp> <rel> <exp>) <stat> fi
+// <iter>           ->     loop <stat> ( <exp> <rel> <exp> ) pool
+// <assign>      ->     var identifier = <exp>
+// <rel>            ->      .le | .lt | .ge | .gt | == | !=                              
+// <exp>          ->      <M> * <exp> | <M> 
+// <M>             ->      <N> + <M> | <N> - <M> | <N>      
+// <N>             ->      - <N> |  <R>
+// <R>              ->      ( <exp> )  | identifier | integer   
+void testTree(Node* node, int depth = 0);
+
+Node* program();
+Node* vars();
+Node* block();
+Node* stats();
+Node* stat();
+Node* in();
+Node* out();
+Node* cond();
+Node* iter();
+Node* assign();
+Node* rel();
+Node* exp();
+Node* M();
+Node* N();
+Node* R();
+
+Node* parser(istream& input); //istream alow us to use same input as scanner
+
+
+#endif
+#include <iostream>
+#include <fstream>
+#include <cstdlib>
+#include <string>
+#include <cctype> //isdigit
+#include "token.h"
+#include "scanner.h"
+using namespace std;
+
+
+void testScanner(istream& input) {
+    Token token = scanner(input);
+
+    while (true) {
+        cout << "Line #" << token.lineNumber << ": ";
+
+        if (token.type == TokenType::IdentifierTk) {
+            cout << "IdentifierTk";
+        }
+
+        if (token.type == TokenType::NumberTk) {
+            cout << "NumberTk";
+        }
+
+        if (token.type == TokenType::KeywordTk) {
+            cout << "KeywordTk";
+        }
+
+        if (token.type == TokenType::PlusTk) {
+            cout << "PlusTk";
+        }
+
+        if (token.type == TokenType::MinusTk) {
+            cout << "MinusTk";
+        }
+
+        if (token.type == TokenType::MultiplyTk) {
+            cout << "MultiplyTk";
+        }
+
+        if (token.type == TokenType::ModuloTk) {
+            cout << "ModuloTk";
+        }
+
+        if (token.type == TokenType::PowerTk) {
+            cout << "PowerTk";
+        }
+
+        if (token.type == TokenType::EqualTk) {
+            cout << "EqualTk";
+        }
+
+        if (token.type == TokenType::ColonTk) {
+            cout << "ColonTk";
+        }
+
+        if (token.type == TokenType::SemicolonTk) {
+            cout << "SemicolonTk";
+        }
+
+        if (token.type == TokenType::DotTk) {
+            cout << "DotTk";
+        }
+
+        if (token.type == TokenType::LeftParenTk) {
+            cout << "LeftParenTk";
+        }
+
+        if (token.type == TokenType::RightParenTk) {
+            cout << "RightParenTk";
+        }
+
+        if (token.type == TokenType::LeftBraceTk) {
+            cout << "LeftBraceTk";
+        }
+
+        if (token.type == TokenType::RightBraceTk) {
+            cout << "RightBraceTk";
+        }
+
+        if (token.type == TokenType::LeftBracketTk) {
+            cout << "LeftBracketTk";
+        }
+
+        if (token.type == TokenType::RightBracketTk) {
+            cout << "RightBracketTk";
+        }
+
+        if (token.type == TokenType::DoubleEqualTk) {
+            cout << "DoubleEqualTk";
+        }
+
+        if (token.type == TokenType::DNETk) {
+            cout << "DNETk";
+        }
+        if (token.type == TokenType::EOFtk) {
+            cout << "EOFtk" << endl;
+            break;
+        }
+
+        cout << ": " << token.instance << endl;
+
+        token = scanner(input);
+    }
+}
+
+Token scanner (istream& input){
+    static int lineNumber = 1;
+    int a;
+
+    while ((a = input.get()) != EOF) {
+        if (isspace(a)) {
+            if (a == '\n') {
+                lineNumber++;
+            }
+            continue;
+        }
+
+        if (a == '@') {
+            while ((a = input.get()) != EOF && a != '\n') {
+                // Ignore comment contents
+            }
+
+            if (a == '\n') {
+                lineNumber++;
+            }
+
+            continue;
+        }
+
+
+        if (isalnum(a)) { 
+
+            string word;
+            word += char(a);
+
+            bool startsWithDigit = isdigit(a);
+            bool hasNonDigit = !isdigit(a);
+
+            while (isalnum(input.peek())) {
+                int next = input.get();
+                word += char(next);
+
+                if (!isdigit(next)) {
+                    hasNonDigit = true;
+                }
+            }
+
+            if (startsWithDigit && hasNonDigit) {
+                cerr << "LEXICAL ERROR: Invalid Identifier '"
+                    << word << "' on line " << lineNumber << endl;
+                exit(1);
+            }
+
+            if (hasNonDigit) {
+                if (word == "go" ||
+                    word == "og" ||
+                    word == "if" ||
+                    word == "fi" ||
+                    word == "loop" ||
+                    word == "pool" ||
+                    word == "var" ||
+                    word == "in" ||
+                    word == "out" ||
+                    word == "func" ||
+                    word == "ret") {
+                    return {TokenType::KeywordTk, word, lineNumber};
+                }
+
+
+
+    //             Identifiers
+
+    // begin with the letter x
+    // continue with any number digits 
+    //     you may assume no identifier is longer than 8 characters (in testing, this is intended to make it easier not harder)
+
+
+                if (word[0] != 'x') {
+                    cerr << "LEXICAL ERROR: Invalid identifier '"
+                        << word << "' on line " << lineNumber << endl;
+                    exit(1);
+                }
+
+                for (size_t i = 1; i < word.size(); i++) {
+                    if (!isdigit(word[i])) {
+                        cerr << "LEXICAL ERROR: Invalid identifier '"
+                            << word << "' on line " << lineNumber << endl;
+                        exit(1);
+                    }
+                }
+
+                return {TokenType::IdentifierTk, word, lineNumber};
+            }
+
+        return {TokenType::NumberTk, word, lineNumber};
+        }
+
+        if (a == '+') {
+            return {TokenType::PlusTk, "+", lineNumber};
+        }
+        if (a == '-') {
+            return {TokenType::MinusTk, "-", lineNumber};
+        }
+        if (a == '*') {
+            return {TokenType::MultiplyTk, "*", lineNumber};
+        }
+        if (a == '%') {
+            return {TokenType::ModuloTk, "%", lineNumber};
+        }
+        if (a == '^') {
+            return {TokenType::PowerTk, "^", lineNumber};
+        }
+        if (a == '=') {
+            int next = input.peek();
+
+            if (next == '=') {
+                input.get();
+                return {TokenType::DoubleEqualTk, "==", lineNumber};
+            }
+
+            return {TokenType::EqualTk, "=", lineNumber};
+        }
+        if (a == ':') {
+            return {TokenType::ColonTk, ":", lineNumber};
+        }
+        if (a == ';') {
+            return {TokenType::SemicolonTk, ";", lineNumber};
+        }
+        if (a == '(') {
+            return {TokenType::LeftParenTk, "(", lineNumber};
+        }
+        if (a == ')') {
+            return {TokenType::RightParenTk, ")", lineNumber};
+        }
+        if (a == '{') {
+            return {TokenType::LeftBraceTk, "{", lineNumber};
+        }
+        if (a == '}') {
+            return {TokenType::RightBraceTk, "}", lineNumber};
+        }
+        if (a == '[') {
+            return {TokenType::LeftBracketTk, "[", lineNumber};
+        }
+        if (a == ']') {
+            return {TokenType::RightBracketTk, "]", lineNumber};
+        }
+        if (a == '.') {
+            string op = ".";
+
+            while (isalpha(input.peek())) {
+                op += char(input.get());
+            }
+
+            if (op == ".le" ||
+                op == ".lt" ||
+                op == ".ge" ||
+                op == ".gt") {
+                return {TokenType::DotTk, op, lineNumber};
+            }
+
+            cerr << "LEXICAL ERROR: Invalid operator '"
+                << op << "' on line " << lineNumber << endl;
+            exit(1);
+        }
+        if (a == '!') {
+            if (input.peek() == '=') {
+                input.get();
+                return {TokenType::DNETk, "!=", lineNumber};
+            }
+
+            cerr << "LEXICAL ERROR: Invalid operator '!' on line "
+                << lineNumber << endl;
+            exit(1);
+        }
+        cerr << "LEXICAL ERROR: Invalid character '"
+            << char(a) << "' on line " << lineNumber << endl;
+
+        exit(1);
+    }
+
+    return {TokenType::EOFtk, "", lineNumber};
+
+}#ifndef SCANNER_H
+#define SCANNER_H
+
+#include <iostream>
+#include "token.h"
+using namespace std;
+
+void testScanner(istream& input);
+Token scanner(istream& input);
+
+#endif#include <iostream>
+#include <string>
+#include <vector>
+#include <cstdlib>
+#include "staticSemantics.h"
+
+using namespace std;
+
+struct Variable {
+    string name;
+    bool used;
+};
+
+vector<Variable> STV;
+
+void insert(string name) {
+    for (int i = 0; i < STV.size(); i++) {
+        if (STV[i].name == name) {
+            cout << "ERROR in P3: Variable " << name
+                 << " already defined." << endl;
+            exit(1);
+        }
+    }
+
+    STV.push_back({name, false});
+}
+
+bool verify(string name) {
+    for (int i = 0; i < STV.size(); i++) {
+        if (STV[i].name == name) {
+            STV[i].used = true;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void checkVars() {
+    for (int i = 0; i < STV.size(); i++) {
+        if (!STV[i].used) {
+            cout << "WARNING in P3: Variable " << STV[i].name
+                 << " defined but never used." << endl;
+        }
+    }
+}
+
+string getIdentifier(string value) {
+    if (value.empty() || value[0] != 'x') {
+        return "";
+    }
+
+    return value.substr(0, value.find(' '));
+}
+
+void traverse(Node* node) {
+    if (node == nullptr) {
+        return;
+    }
+
+    string name = getIdentifier(node->value);
+
+    if (!name.empty()) {
+        if (node->label == "vars") {
+            insert(name);
+        }
+        else {
+            if (!verify(name)) {
+                cout << "ERROR in P3: Variable " << name
+                     << " used before definition." << endl;
+                exit(1);
+            }
+        }
+    }
+
+    for (int i = 0; i < node->children.size(); i++) {
+        traverse(node->children[i]);
+    }
+}
+
+void staticSemantics(Node* root) {
+    STV.clear();
+    traverse(root);
+    checkVars();
+}#ifndef STATICSEMANTICS_H
+#define STATICSEMANTICS_H
+
+#include "node.h"
+
+void staticSemantics(Node* root);
+
+#endif#ifndef TOKEN_H
+#define TOKEN_H
+
+#include <string>
+using namespace std;
+
+enum class TokenType {
+    IdentifierTk,
+    NumberTk,
+    KeywordTk,
+
+    PlusTk,
+    MinusTk,
+    MultiplyTk,
+    ModuloTk,
+    PowerTk, 
+
+    EqualTk,
+
+    ColonTk,
+
+    SemicolonTk,
+    DotTk,
+
+    LeftParenTk,
+    RightParenTk,
+    LeftBraceTk,
+    RightBraceTk,
+    LeftBracketTk,
+    RightBracketTk,
+
+    DoubleEqualTk,     // ==
+    DNETk, //!=
+    EOFtk
+};
+
+struct Token {
+    TokenType type;
+    string instance;
+    int lineNumber;
+};
+
+#endif

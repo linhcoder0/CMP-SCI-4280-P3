@@ -1,0 +1,12 @@
+x1 % 1
+x2 % 2
+go
+    x3 % 3
+    x4 % 4
+    out 1 ;
+    go
+        x5 % 5
+        in x1 ;
+        out x2 + x4 + x5
+    og
+og
